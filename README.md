@@ -82,6 +82,8 @@ docs/      接口说明
 
 ## 生产部署方式
 
+完整的服务器准备、环境变量、systemd、Nginx/HTTPS、备份恢复、升级回滚和故障排查步骤见 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)。可执行模板位于 `deploy/` 和 `scripts/`，其中所有密码均为占位符。
+
 - 初始化生产目录并授权（示例）：
 
   ```bash
@@ -89,7 +91,7 @@ docs/      接口说明
   sudo install -d -o purchase -g purchase /var/log/purchase-plan
   ```
 
-- 后端执行 `mvn clean package`，注入上表环境变量后使用 `SPRING_PROFILES_ACTIVE=prod java -jar target/purchase-plan-backend-1.0.0.jar` 启动。建议使用 systemd、容器编排或进程管理器托管，不要以 root 运行。
+- 后端执行 `mvn -DskipTests clean package`，注入上表环境变量后使用 systemd 启动 `target/purchase-plan-backend-1.0.0.jar`。建议使用 systemd、容器编排或进程管理器托管，不要以 root 运行。
 - 前端复制 `frontend/.env.example` 为部署环境配置，设置 `VITE_API_BASE_URL=/api` 后执行 `npm run build`，将 `frontend/dist` 部署到 Nginx。
 - `nginx/purchase-plan.conf` 提供 SPA 回退、`/api` 反向代理、转发协议/客户端 IP 请求头和 20MB 请求限制。生产环境应在 Nginx 增加 `listen 443 ssl`、证书路径、现代 TLS 配置，并将 80 端口永久重定向到 HTTPS；证书续期由 certbot 或企业证书平台负责。
 - 后端健康检查地址为 `GET /actuator/health`，仅暴露 health/info，不显示数据库详情。
